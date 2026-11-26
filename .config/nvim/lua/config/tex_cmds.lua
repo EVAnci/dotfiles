@@ -42,19 +42,25 @@ vim.api.nvim_create_user_command("LatexCompile", function(opts)
   end
 
   local dir = vim.fn.fnamemodify(file, ":h")
-  local current_name = vim.fn.fnamemodify(file, ":t")
+  local name = opts.args ~= "" and opts.args or vim.fn.fnamemodify(file, ":t")
 
-  local name = opts.args ~= "" and opts.args or current_name
+  if opts.args == "" then
+    local project = vim.b.vimtex
+    if project and project.tex ~= "" then
+      dir = project.root
+      name = project.base
+    end
+  end
 
   local cmd = string.format(
     "cd %s && lualatex %s",
-    vim.fn.shellescape(dir),
-    vim.fn.shellescape(name)
+    vim.fn.shellescape(dir, 1),
+    vim.fn.shellescape(name, 1)
   )
 
   vim.cmd("!" .. cmd)
 end, {
   nargs = "?",
   complete = "file",
-  desc = "Compilar archivo con LuaLaTeX",
+  desc = "Compilar documento principal con LuaLaTeX",
 })
